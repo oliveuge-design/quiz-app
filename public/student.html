@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Studente</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Entra nel Quiz</h1>
+  <input id="pin" placeholder="PIN">
+  <input id="name" placeholder="Nome">
+  <button id="join">Partecipa</button>
+
+  <div id="question"></div>
+  <div id="answers"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let currentPin, myName;
+
+    document.getElementById("join").onclick = () => {
+      currentPin = document.getElementById("pin").value;
+      myName = document.getElementById("name").value;
+      socket.emit("joinSession", { pin: currentPin, name: myName });
+    };
+
+    socket.on("newQuestion", (q) => {
+      document.getElementById("question").innerText = q.text;
+      const answersDiv = document.getElementById("answers");
+      answersDiv.innerHTML = "";
+      q.answers.forEach((ans, i) => {
+        const btn = document.createElement("button");
+        btn.innerText = ans;
+        btn.onclick = () => {
+          socket.emit("answer", { pin: currentPin, name: myName, correct: i === q.correct });
+        };
+        answersDiv.appendChild(btn);
+      });
+    });
+  </script>
+</body>
+</html>

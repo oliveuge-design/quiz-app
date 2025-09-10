@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Pannello Admin</h1>
+  <button id="create">Crea Sessione</button>
+  <div id="pin"></div>
+  <div id="players"></div>
+  <button id="sendQ">Invia Domanda</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    document.getElementById("create").onclick = () => {
+      const pin = Math.floor(1000 + Math.random() * 9000);
+      socket.emit("createSession", pin);
+      document.getElementById("pin").innerText = "PIN: " + pin;
+    };
+
+    socket.on("updatePlayers", (players) => {
+      document.getElementById("players").innerText = "Giocatori: " + players.join(", ");
+    });
+
+    document.getElementById("sendQ").onclick = () => {
+      const pin = document.getElementById("pin").innerText.split(" ")[1];
+      const question = { text: "2+2=?", answers: ["3", "4"], correct: 1 };
+      socket.emit("startQuestion", { pin, question });
+    };
+
+    socket.on("updateScores", (scores) => {
+      console.log("Punteggi:", scores);
+    });
+  </script>
+</body>
+</html>
